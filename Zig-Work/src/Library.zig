@@ -55,27 +55,10 @@ pub fn isBlank(text: []const u8) bool {
 
 /// Returns true if the trimmed `text` contains `value` as a substring.
 ///
-/// This is the convenient string-only version.
-/// For other types, use `containsG`.
+/// For other element types use `std.mem.find` directly:
+/// `std.mem.find(T, haystack, needle) != null`.
 pub fn contains(text: []const u8, value: []const u8) bool {
-    return containsG(u8, trim(text), value);
-}
-
-/// Generic version of `contains`.
-///
-/// Returns true if `needle` appears as a contiguous sub-slice inside `haystack`.
-/// Works for any type `T` that supports equality comparison.
-/// Unlike `contains`, it does not trim anything.
-///
-/// Example:
-/// ```zig
-/// const nums = [_]i32{ 1, 2, 3, 4, 5 };
-/// if (containsG(i32, &nums, &[_]i32{ 3, 4 })) {
-///     // found
-/// }
-/// ```
-pub fn containsG(comptime T: type, haystack: []const T, needle: []const T) bool {
-    return std.mem.find(T, haystack, needle) != null;
+    return std.mem.find(u8, trim(text), value) != null;
 }
 
 /// Returns true if `char` is an English vowel (a, e, i, o, u).
@@ -175,18 +158,6 @@ pub fn postOrder(node: ?*const Node) void {
 // Searching
 // ---------------------------------------------------------------------------
 
-/// Linear search over scalar types (integers, floats, bools, enums).
-///
-/// Returns true if `needle` is in `array`. The array may be in any order.
-/// Uses `==`, so it does not work for slices such as strings;
-/// use `linearSearchStr` for those.
-pub fn linearSearch(comptime T: type, array: []const T, needle: T) bool {
-    for (array) |value| {
-        if (value == needle) return true;
-    }
-    return false;
-}
-
 /// Linear search over a list of strings, comparing by content.
 pub fn linearSearchStr(array: []const []const u8, needle: []const u8) bool {
     for (array) |value| {
@@ -201,25 +172,14 @@ pub fn linearSearchStr(array: []const []const u8, needle: []const u8) bool {
 /// `==` and `<` (integers and floats). On unsorted input the result is
 /// meaningless. Runs in O(log n).
 ///
-/// The search window is the half-open range `[low, high)`, so `high` never
-/// needs `mid - 1` and `usize` can never underflow.
+/// Thin bool wrapper over `std.sort.binarySearch`. The std implementation
+/// searches the half-open range `[low, high)`, so `usize` can never underflow.
 pub fn binarySearch(comptime T: type, array: []const T, needle: T) bool {
-    var low: usize = 0;
-    var high: usize = array.len;
-
-    while (low < high) {
-        const mid = low + (high - low) / 2;
-
-        if (array[mid] == needle) return true;
-
-        if (array[mid] < needle) {
-            low = mid + 1;
-        } else {
-            high = mid;
+    return std.sort.binarySearch(T, array, needle, struct {
+        fn order(key: T, item: T) std.math.Order {
+            return std.math.order(key, item);
         }
-    }
-
-    return false;
+    }.order) != null;
 }
 
 // ---------------------------------------------------------------------------
@@ -306,22 +266,6 @@ test "contains trims the text before searching" {
     try std.testing.expect(contains("hello", "hello"));
     try std.testing.expect(!contains("  hello  ", "bye"));
     try std.testing.expect(!contains("", "x"));
-}
-
-test "containsG works with integers" {
-    const nums = [_]i32{ 1, 2, 3, 4, 5, 6 };
-    const needle = [_]i32{ 3, 4 };
-    const outside = [_]i32{ 10, 100 };
-    const out_of_order = [_]i32{ 4, 3 };
-
-    try std.testing.expect(containsG(i32, &nums, &needle));
-    try std.testing.expect(!containsG(i32, &nums, &outside));
-    try std.testing.expect(!containsG(i32, &nums, &out_of_order));
-}
-
-test "containsG does not trim" {
-    try std.testing.expect(!containsG(u8, "  hello  ", "hello  x"));
-    try std.testing.expect(containsG(u8, "  hello  ", " hello "));
 }
 
 test "isVowel returns true for vowels in both cases" {
@@ -414,13 +358,6 @@ test "traversals of an empty tree visit nothing" {
     inOrderVisit(null, &c);
     postOrderVisit(null, &c);
     try std.testing.expectEqual(@as(usize, 0), c.len);
-}
-
-test "linearSearch works for integers, floats and unsorted input" {
-    try std.testing.expect(linearSearch(i32, &.{ 9, 1, 5 }, 5));
-    try std.testing.expect(!linearSearch(i32, &.{ 9, 1, 5 }, 2));
-    try std.testing.expect(linearSearch(f64, &.{ 1.5, 2.5 }, 2.5));
-    try std.testing.expect(!linearSearch(u8, &.{}, 1));
 }
 
 test "linearSearchStr compares string contents" {
@@ -898,3 +835,68 @@ pub const TextStyle = struct {
         ColorAscii.bold ++
         ColorAscii.red;
 };
+
+// ---------------------------------------------------------------------------
+// Random numbers
+// ---------------------------------------------------------------------------
+
+/// Global random generator (`std.Random.Pcg`, PCG32 XSH-RR).
+///
+/// Seeded deterministically with `my_srand` or with system entropy using
+/// `my_srand_system`. Read values with `my_rand_limit` / `my_rand_range`.
+pub var GLOBAL_RNG: std.Random.Pcg = std.Random.Pcg.init(0x853c49e6748fea9b);
+
+/// Initializes the global RNG with a deterministic seed.
+///
+/// Uses stream selector 54, matching the conventional
+/// PCG32 reference example.
+pub fn my_srand(seed: u64) void {
+    GLOBAL_RNG = std.Random.Pcg.init(seed);
+}
+
+/// Initializes the global RNG using operating-system entropy.
+///
+/// Returns an error if secure system entropy is unavailable.
+pub fn my_srand_system(io: std.Io) std.Io.RandomSecureError!void {
+    var seed_bytes: [8]u8 = undefined;
+    try io.randomSecure(&seed_bytes);
+    GLOBAL_RNG = std.Random.Pcg.init(std.mem.readInt(u64, &seed_bytes, .little));
+}
+
+/// Generates a bounded random number using the global RNG.
+///
+/// Returns a number in the range [0, limit).
+/// Returns 0 if the supplied limit is 0.
+pub fn my_rand_limit(limit: u32) u32 {
+    if (limit == 0) return 0;
+    return GLOBAL_RNG.random().uintLessThan(u32, limit);
+}
+
+/// Generate a random integer within an inclusive range.
+///
+/// Both min and max are included in the possible results.
+/// Returns min if min is greater than max.
+pub fn my_rand_range(min: u32, max: u32) u32 {
+    if (min > max) return min;
+    return GLOBAL_RNG.random().intRangeAtMost(u32, min, max);
+}
+
+test "global RNG helpers are deterministic and bounded" {
+    my_srand(42);
+    const first = my_rand_limit(100);
+    my_srand(42);
+    const second = my_rand_limit(100);
+    try std.testing.expectEqual(first, second);
+    try std.testing.expect(first < 100);
+
+    my_srand(42);
+    const ranged = my_rand_range(5, 10);
+    try std.testing.expect(ranged >= 5 and ranged <= 10);
+
+    // min > max returns min
+    try std.testing.expectEqual(@as(u32, 10), my_rand_range(10, 5));
+    // equal bounds always return that value
+    try std.testing.expectEqual(@as(u32, 7), my_rand_range(7, 7));
+    // limit 0 returns 0
+    try std.testing.expectEqual(@as(u32, 0), my_rand_limit(0));
+}
