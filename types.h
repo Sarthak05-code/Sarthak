@@ -1,5 +1,8 @@
 #pragma once
+#include <stdint.h>
 typedef unsigned long long UUID;
+typedef uint32_t u32;
+typedef uint64_t u64;
 
 typedef struct {
   UUID number;
@@ -31,3 +34,17 @@ static inline METRO_MIX levelRaiser(UUID value, Level level) {
   mix.number = answer;
   return mix;
 }
+
+/// random number generator custom version.
+
+typedef struct {
+  u64 state;
+  u64 inc;
+} prng_t;
+
+void prng_seed(prng_t *rng, u64 initial_seed);
+u32 prng_next(prng_t *rng);
+u32 prng_next_limit(prng_t *rng, u32 limit);
+
+void my_srand(u64 seed);
+u32 my_rand_limit(u32 limit);
