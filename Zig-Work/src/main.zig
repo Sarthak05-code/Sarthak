@@ -94,4 +94,9 @@ pub fn main(init: std.process.Init) !void {
         "\nThanks for playing! You won {d} of {d} round(s).\n",
         .{ won, played },
     );
+
+    // if the player won every round they played.
+    if (played == won) {
+        try con.sayColored(lib.TextStyle.italic_underline ++ lib.ColorAscii.gold, "Sugoi! you won every round you played.\n", .{});
+    }
 }
