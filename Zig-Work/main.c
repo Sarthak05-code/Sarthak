@@ -1,63 +1,29 @@
 #include <stdio.h>
+#include <time.h>
+#include <unistd.h>
 
-typedef struct {
-  int total_marks;
-  float percentage;
-  char grade;
-  int passed;
-  const char *remark;
-} StudentResult;
+#define UNIX_YEAR 1900
 
-StudentResult calculate_result(int marks1, int marks2, int marks3) {
+int get_year(const struct tm *date) { return UNIX_YEAR + date->tm_year; }
 
-  int total = marks1 + marks2 + marks3;
+int get_month(const struct tm *date) { return 1 + date->tm_mon; }
 
-  float percentage = (total / 300.0) * 100;
+int get_day(const struct tm *date) { return date->tm_mday; }
 
-  char grade;
+int get_year_tm(int year) { return year - UNIX_YEAR; }
 
-  const char *remark;
-
-  // Determine pass/fail here
-
-  int passed = marks1 >= 40 && marks2 >= 40 && marks3 >= 40;
-
-  // Determine grade here
-  if (percentage >= 80) {
-    grade = 'A';
-    remark = "Excellent";
-  } else if (percentage >= 60) {
-    grade = 'B';
-    remark = "Good";
-  } else if (percentage >= 40) {
-    grade = 'C';
-    remark = "Average";
-  } else {
-    grade = 'F';
-    remark = "Needs Improvement";
-  }
-
-  return (StudentResult){.total_marks = total,
-                         .percentage = percentage,
-                         .grade = grade,
-                         .passed = passed,
-                         .remark = remark};
-}
+int get_month_tm(int month) { return month - 1; }
 
 int main(void) {
-  StudentResult sr = calculate_result(89, 45, 30);
+  struct tm date = {0};
 
-  printf("Student Result : \n");
-  printf("Total Marks: %d\n", sr.total_marks);
-  printf("Percentage: %.2f\n", sr.percentage);
-  printf("Grade : %c\n", sr.grade);
+  date.tm_year = get_year_tm(2026); // 2026
+  date.tm_mon = get_month_tm(12);   // december
+  date.tm_mday = 1;                 // first december for now.
 
-  if (sr.passed == 1) {
-    printf("You passed: \n");
-  } else {
-    printf("You failed.\n");
-  }
-  printf("Remark : %s\n", sr.remark);
+  mktime(&date);
+
+  printf("First week day: %d\n", date.tm_wday);
 
   return 0;
 }
