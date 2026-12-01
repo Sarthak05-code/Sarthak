@@ -1,0 +1,5 @@
+Hello Sarthak! , I am the text file you will soon read & count.
+
+Your task is, Firstly, read the file 
+and then
+read the different characters and print it.
