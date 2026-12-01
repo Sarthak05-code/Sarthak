@@ -2,6 +2,9 @@
 #include <time.h>
 #include <unistd.h>
 
+
+#define NUKE_CODE 700019
+
 #define UNIX_YEAR 1900
 
 int get_year(const struct tm *date) { return UNIX_YEAR + date->tm_year; }
