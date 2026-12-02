@@ -70,6 +70,11 @@ pub fn isVowel(char: u8) bool {
     };
 }
 
+/// Returns true if the `char` is a Special character
+pub fn isSpecial(char: u8) bool {
+    return std.ascii.isPrint(char) and !std.ascii.isAlphanumeric(char) and !std.ascii.isWhitespace(char);
+}
+
 // ---------------------------------------------------------------------------
 // Binary tree
 // ---------------------------------------------------------------------------
@@ -277,6 +282,15 @@ test "isVowel returns true for vowels in both cases" {
 test "isVowel returns false for consonants, spaces and digits" {
     for ("bZx 1y-") |char| {
         try std.testing.expect(!isVowel(char));
+    }
+}
+
+test "isSpecial" {
+    for ("!@#$%^&*()-_=+[]{};:'\",.<>/?\\|`~") |c| {
+        try std.testing.expect(isSpecial(c));
+    }
+    for ("aZ09 \t\n") |c| {
+        try std.testing.expect(!isSpecial(c));
     }
 }
 

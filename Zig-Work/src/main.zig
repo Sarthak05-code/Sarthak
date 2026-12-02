@@ -1,4 +1,5 @@
 const std = @import("std");
+const lib = @import("Library.zig");
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -8,17 +9,31 @@ pub fn main(init: std.process.Init) !void {
     const content = try cwd.readFileAlloc(io, "src/notes.txt", gpa, .limited(1024 * 1024));
     defer gpa.free(content);
 
-    var lines = std.mem.splitScalar(u8, content, '\n');
-    var line_number: usize = 1; // lines start at 1
+    var vowels: usize = 0;
+    var consonants: usize = 0;
+    var numbers: usize = 0;
+    var special: usize = 0;
+    var whitespace: usize = 0;
+    var alphabets: usize = 0;
 
-    while (lines.next()) |raw| : (line_number += 1) {
-        // Windows files end lines with \r\n, so drop the leftover \r.
-        const line = std.mem.trim(u8, raw, "\r");
-
-        if (std.mem.find(u8, line, "H") != null) {
-            std.debug.print("H present at line : {d}\n", .{line_number});
-        } else {
-            std.debug.print("Not present at line : {d}\n", .{line_number});
+    for (content) |c| {
+        if (std.ascii.isAlphabetic(c)) {
+            alphabets += 1;
+            if (lib.isVowel(c)) vowels += 1 else consonants += 1;
+        } else if (std.ascii.isDigit(c)) {
+            numbers += 1;
+        } else if (std.ascii.isWhitespace(c)) {
+            whitespace += 1;
+        } else if (lib.isSpecial(c)) {
+            special += 1;
         }
     }
+
+    std.debug.print("File Statistics\n", .{});
+    std.debug.print("Alphabets  : {d}\n", .{alphabets});
+    std.debug.print("Vowels     : {d}\n", .{vowels});
+    std.debug.print("Consonants : {d}\n", .{consonants});
+    std.debug.print("Numbers    : {d}\n", .{numbers});
+    std.debug.print("Whitespace : {d}\n", .{whitespace});
+    std.debug.print("Special    : {d}\n", .{special});
 }
