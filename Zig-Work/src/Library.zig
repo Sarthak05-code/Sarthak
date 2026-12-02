@@ -16,6 +16,10 @@ const std = @import("std");
 
 /// Helpers for writing CSV data. See `Csv.zig`.
 pub const csv = @import("Csv.zig");
+/// Helper for file reading, See `files.zig`.
+pub const files = @import("files.zig");
+pub const Files = files.Files;
+pub const lines = files.lines;
 
 /// Short alias for `std.debug.print`.
 ///
@@ -244,6 +248,7 @@ pub fn returnApiUsage(
 // Makes `zig build test` also run the tests inside `Csv.zig`.
 test {
     _ = csv;
+    _ = files;
 }
 
 test "trim removes surrounding whitespace only" {
