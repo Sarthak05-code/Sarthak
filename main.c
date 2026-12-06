@@ -1,54 +1,101 @@
-#include "types.h"
 
-#include <errno.h>
-#include <time.h>
+#include <stdio.h>
 
-#ifdef _WIN32
-#include <process.h>
-#define getpid _getpid
-#else
-#include <unistd.h>
-#endif
 
-static prng_t global_rng = {0x853c49e6748fea9bULL, 0xda3e39cb94b95bdbULL};
-static const u64 PCG_MULTIPLIER = 6364136223846793005ULL;
+#define MAX 5
+#define EXIT_FAILURE 0
+int top = -1;
+int stack[MAX];
 
-static u64 gather_system_entropy(u64 user_seed) {
-  u64 mix = user_seed;
-  mix ^= (u64)time(NULL) << 32;
-  mix ^= (u64)clock();
-  mix ^= (u64)getpid() << 16;
-  return mix;
-}
-
-void prng_seed(prng_t *rng, u64 initial_seed) {
-  if (!rng)
+void push(int n) {
+  if (top == MAX - 1) {
+    printf("Stack is full.\n");
     return;
-
-  u64 mixed_seed = gather_system_entropy(initial_seed);
-  rng->state = 0U;
-  rng->inc = (mixed_seed << 1u) | 1u;
-  prng_next(rng);
-  rng->state += mixed_seed;
-  prng_next(rng);
-}
-
-u32 prng_next_limit(prng_t *rng, u32 limit) {
-  if (!rng || limit == 0) {
-    errno = EINVAL;
-    return 0;
   }
 
-  u32 threshold = -limit % limit;
+  top++;
+  stack[top] = n;
 
-  for (;;) {
-    u32 r = prng_next(rng);
-    if (r >= threshold) {
-      return r % limit;
+  printf("Value %d added successfully.\n", n);
+}
+
+void pop() {
+  if (top == -1) {
+    printf("Stack is empty.\n");
+    return;
+  }
+
+  printf("Value %d popped successfully.\n", stack[top]);
+  top--;
+}
+
+void traverse() {
+  if (top == -1) {
+    printf("Stack is empty. Nothing to print.\n");
+    return;
+  }
+
+  printf("Stack elements: ");
+
+  for (int i = 0; i <= top; i++) {
+    printf("%d ", stack[i]);
+  }
+
+  printf("\n");
+}
+
+void peek() {
+  if (top == -1) {
+    printf("Stack is empty. Nothing to peek.\n");
+    return;
+  }
+
+  printf("Top of the stack contains: %d\n", stack[top]);
+}
+
+int main(void) {
+  int choice;
+  int value;
+
+  while (1) {
+    printf("\n----- STACK MENU -----\n");
+    printf("1. Push\n");
+    printf("2. Pop\n");
+    printf("3. Traverse (Print)\n");
+    printf("4. Peek\n");
+    printf("5. Exit\n");
+
+    printf("Enter your choice: ");
+    scanf("%d", &choice);
+
+    switch (choice) {
+    case 1:
+      printf("Enter a number to add: ");
+      scanf("%d", &value);
+      push(value);
+      break;
+
+    case 2:
+      pop();
+      break;
+
+    case 3:
+      traverse();
+      break;
+
+    case 4:
+      peek();
+      break;
+
+    case 5:
+      printf("Exiting program.\n");
+      return EXIT_FAILURE;
+
+    default:
+      printf("Enter a correct choice (1-5).\n");
+      break;
     }
   }
+
+  return 0;
 }
-
-void my_srand(u64 seed) { prng_seed(&global_rng, seed); }
-
-u32 my_rand_limit(u32 limit) { return prng_next_limit(&global_rng, limit); }
