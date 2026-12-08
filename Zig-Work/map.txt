@@ -1,0 +1,232 @@
+Here is the roadmap again, organised from beginner to intermediate level, with a focus on your chosen interest: Cybersecurity and Network Protection.
+
+The goal is to build a strong foundation first. We will leave advanced topics such as penetration testing, malware analysis, and advanced ethical hacking for later.
+Cybersecurity learning roadmap
+Your learning path
+1. Computer Networking
+
+   Understand how computers communicate with each other.
+   Start here
+2. Linux and Windows Administration
+
+   Understand how operating systems, users, permissions, and services work.
+3. Network Security Fundamentals
+
+   Learn how networks are protected and how suspicious activity is detected.
+4. Database Administration and Security
+
+   Learn how databases store information and how that information is protected.
+5. Practical Cybersecurity Projects
+
+   Apply what you have learned in small, controlled lab environments.
+
+1. Computer networking
+Beginner
+ Suggested duration: 3 to 4 weeks
+
+
+
+
+
+
+
+
+computertechinfo.com
+
+
+This is the most important starting point. Before securing a network, you need to understand how it works.
+Order	Topic	What you will learn
+1	Network fundamentals	LAN, WAN, internet, intranet
+2	IP addresses	IPv4, public IP, private IP, subnet masks
+3	Network devices	Router, switch, modem, access point
+4	Network models	OSI model and TCP/IP model
+5	Network protocols	TCP, UDP, HTTP, HTTPS, DNS, DHCP
+6	Ports	What ports are and why services use them
+7	Routing	How data travels between networks
+8	Subnetting	How larger networks are divided into smaller ones
+
+Tools to practise:
+- Cisco Packet Tracer
+- Wireshark
+- Windows Command Prompt
+Practical goal: Create a small network with two computers and a switch using Packet Tracer. Assign IP addresses and make them communicate.
+2. Linux and Windows administration
+Beginner to intermediate
+ Suggested duration: 3 to 4 weeks
+
+Cybersecurity professionals need to understand the operating systems they are protecting.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+A. Linux
+Start with Ubuntu. You do not need Kali Linux yet.
+Topic	Commands or concepts
+Navigation	pwd, ls, cd
+Files and folders	mkdir, touch, cp, mv, rm
+Reading files	cat, less, head, tail
+Users and permissions	whoami, chmod, chown, sudo
+Processes	ps, top, kill
+Networking	ip, ping, ss, curl
+Services	systemctl, journalctl
+Basic security	SSH, firewall, system updates, logs
+
+Practical goal: Create two Linux users, assign different permissions, run a service, and inspect its logs.
+B. Windows
+Learn the basics of:
+- User accounts and administrator privileges
+- Windows Firewall
+- Task Manager and Services
+- Event Viewer and system logs
+- Network troubleshooting
+- Basic PowerShell commands
+Practical goal: Create a standard user account, configure a basic firewall rule, and examine a system event.
+
+You should prioritise Linux first, then learn Windows administration.
+3. Network security fundamentals
+Your main specialisation
+ Suggested duration: 4 to 5 weeks
+
+
+
+
+
+
+
+
+splunkbase.splunk.com
+
+
+This is where you begin applying your networking knowledge to cybersecurity.
+Order	Topic	What you will learn
+1	Security fundamentals	Confidentiality, integrity, availability
+2	Authentication	Verifying user identity
+3	Encryption	Protecting information from unauthorised access
+4	Firewalls	Controlling network traffic
+5	VPNs	Protected network connections
+6	Network threats	Spoofing, sniffing, scanning, denial of service
+7	IDS and IPS	Detecting and blocking suspicious activity
+8	Log monitoring	Identifying unusual system behaviour
+9	Incident response	Investigating and responding to security incidents
+
+Tools to practise:
+- Wireshark: Examine network packets and communication.
+- Nmap: Discover devices and services on networks you are authorised to test.
+- Cisco Packet Tracer: Practise network configuration.
+- Linux firewall tools: Understand how traffic is allowed or blocked.
+Practical goal: Capture your own computer's network traffic using Wireshark. Identify DNS requests, TCP connections, and other basic communication.
+4. Database administration and security
+Beginner to intermediate
+ Suggested duration: 2 to 3 weeks
+
+
+
+
+
+
+
+
+dykraf.com
+
+
+This track connects with your BCA database subjects and your PostgreSQL learning.
+
+Learn these topics:
+1. Database fundamentals: Tables, records, primary keys, foreign keys and relationships.
+2. SQL: SELECT, INSERT, UPDATE, DELETE, JOIN and transactions.
+3. Database users: Accounts, roles, privileges and permissions.
+4. Database security: Authentication, least privilege and secure connections.
+5. Backup and recovery: Taking backups and restoring databases.
+6. Application security: SQL injection, prepared statements and input validation.
+7. Auditing: Understanding database logs and tracking changes.
+Practical goal: Create a PostgreSQL database with two user roles. Give one read-only access and the other appropriate write permissions. Test the restrictions.
+5. Practical cybersecurity projects
+Application stage
+ Suggested duration: 3 to 4 weeks
+
+This stage combines everything you have learned.
+
+
+
+
+
+
+
+
+
+
+Project 1: Build a small network
+
+Connect two computers through a switch, assign IP addresses, and test communication.
+
+
+
+
+
+
+
+
+
+
+
+
+
+Project 2: Secure a Linux machine
+
+Create users, configure permissions, enable a firewall, and inspect login logs.
+
+
+
+
+
+
+
+
+
+
+
+
+
+Project 3: Investigate network traffic
+
+Capture your own network traffic, identify protocols, and understand unfamiliar connections.
+
+
+
+
+
+
+
+
+
+
+
+
+
+Project 4: Secure a database
+
+Create database roles, restrict permissions, take a backup, and restore it.
+
+
+
+Only test systems you own or have explicit permission to examine.
